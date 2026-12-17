@@ -49,6 +49,7 @@ class PreferencesDialog(wx.Dialog):
             "useJsonForCmd",
             "runCommandOn",
             "aliasDayDelta",
+            "allowBlankAliases",
             "fontSize",
             "saveColVisibility",
             "replaceSerial",
@@ -489,6 +490,15 @@ class PreferencesDialog(wx.Dialog):
         self.spin_ctrl_9.SetMax(Globals.ALIAS_MAX_DAY_DELTA)
         self.spin_ctrl_9.SetValue(Globals.ALIAS_DAY_DELTA)
 
+        _, _, self.allowBlankAliasesCheckbox = self.addPrefToPanel(
+            self.command,
+            sizer_14,
+            "Allow Blank Aliases",
+            wx.CheckBox,
+            "When modifying device aliases, a blank Alias cell clears the device's current alias.",
+        )
+        self.allowBlankAliasesCheckbox.SetValue(Globals.ALLOW_BLANK_ALIASES)
+
         ### Grid Preferences
         self.grid = wx.Panel(self.window_1_pane_2, wx.ID_ANY)
         self.grid.Hide()
@@ -865,6 +875,7 @@ class PreferencesDialog(wx.Dialog):
             "useJsonForCmd": self.checkbox_12.IsChecked(),
             "runCommandOn": self.combobox_1.GetValue(),
             "aliasDayDelta": self.spin_ctrl_9.GetValue(),
+            "allowBlankAliases": self.allowBlankAliasesCheckbox.IsChecked(),
             "colVisibility": self.parent.gridPanel.getColVisibility(),
             "fontSize": self.spin_ctrl_10.GetValue(),
             "theme": self.combo_theme.GetValue(),
@@ -907,6 +918,7 @@ class PreferencesDialog(wx.Dialog):
         Globals.COMMAND_JSON_INPUT = self.checkbox_12.IsChecked()
         Globals.CMD_DEVICE_TYPE = self.combobox_1.GetValue().lower()
         Globals.ALIAS_DAY_DELTA = self.prefs["aliasDayDelta"]
+        Globals.ALLOW_BLANK_ALIASES = self.prefs["allowBlankAliases"]
         Globals.SAVE_VISIBILITY = self.prefs["saveColVisibility"]
         Globals.REPLACE_SERIAL = self.prefs["replaceSerial"]
         Globals.SHOW_DISABLED_DEVICES = self.prefs["showDisabledDevices"]
@@ -1060,6 +1072,9 @@ class PreferencesDialog(wx.Dialog):
         Globals.USE_ENTERPRISE_APP =  bool(not self.checkBooleanValuePrefAndSet("getAllApps", self.checkbox_2, wx.CHK_UNCHECKED))
         Globals.SHOW_PKG_NAME = self.checkBooleanValuePrefAndSet("showPkg", self.checkbox_4, wx.CHK_CHECKED)
         Globals.REACH_QUEUED_ONLY = self.checkBooleanValuePrefAndSet("reachQueueStateOnly", self.checkbox_5, wx.CHK_CHECKED)
+        Globals.ALLOW_BLANK_ALIASES = self.checkBooleanValuePrefAndSet(
+            "allowBlankAliases", self.allowBlankAliasesCheckbox, wx.CHK_CHECKED
+        )
         Globals.SHOW_GRID_DIALOG = self.checkBooleanValuePrefAndSet("getgridDialogAllApps", self.checkbox_8, wx.CHK_UNCHECKED)
         Globals.SET_APP_STATE_AS_SHOW = self.checkBooleanValuePrefAndSet("setStateShow", self.checkbox_11, wx.CHK_UNCHECKED)
         Globals.COMMAND_JSON_INPUT = self.checkBooleanValuePrefAndSet("useJsonForCmd", self.checkbox_12, wx.CHK_CHECKED)
@@ -1268,6 +1283,8 @@ class PreferencesDialog(wx.Dialog):
             return Globals.CMD_DEVICE_TYPE
         elif key == "aliasDayDelta":
             return Globals.ALIAS_DAY_DELTA
+        elif key == "allowBlankAliases":
+            return Globals.ALLOW_BLANK_ALIASES
         elif key == "fontSize":
             return Globals.FONT_SIZE
         elif key == "theme":

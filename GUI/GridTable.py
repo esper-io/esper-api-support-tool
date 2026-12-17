@@ -103,6 +103,7 @@ class GridTable(gridlib.Grid):
                         data[missingColumn] = ""
                     data = data.rename(columns=renameColumns)
                     data = data[list(self.headersLabels)]
+                    data.attrs["missing_columns"] = missingColumns
 
             convertColumnTypes(data, self.headersLabels)
             for col in self.headersLabels:

@@ -328,7 +328,13 @@ class GridPanel(wx.Panel):
                 "Serial Number",
                 "Custom Serial Number",
             ]
-            return self.getDeviceRowsSpecificCols(columns)
+            rows = self.getDeviceRowsSpecificCols(columns)
+            # A blank cell added by the grid did not request an alias change.
+            if "Alias" in self.device_grid.Table.data.attrs.get("missing_columns", ()):
+                for row in rows:
+                    if not row["Alias"].strip():
+                        del row["Alias"]
+            return rows
         return []
 
     def getDeviceRowsSpecificCols(self, columns) -> list:

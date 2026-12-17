@@ -61,6 +61,7 @@ def waitTillThreadsFinish(threads, action, entId, source, event=None, maxGauge=1
             "progress": 0,
             "sent": 0,
             "skip": 0,
+            "blank_alias": 0,
             "invalid": 0,
         }
         if threads == Globals.THREAD_POOL.threads:
@@ -72,6 +73,7 @@ def waitTillThreadsFinish(threads, action, entId, source, event=None, maxGauge=1
                     tracker["fail"] += thread_tracker["fail"]
                     tracker["sent"] += thread_tracker["sent"]
                     tracker["skip"] += thread_tracker["skip"]
+                    tracker["blank_alias"] += thread_tracker["blank_alias"]
                     tracker["progress"] += thread_tracker["progress"]
                     tracker["invalid"] += thread_tracker["invalid"]
 
@@ -85,6 +87,7 @@ def waitTillThreadsFinish(threads, action, entId, source, event=None, maxGauge=1
                     tracker["fail"] += thread_tracker["fail"]
                     tracker["sent"] += thread_tracker["sent"]
                     tracker["skip"] += thread_tracker["skip"]
+                    tracker["blank_alias"] += thread_tracker["blank_alias"]
                     tracker["progress"] += thread_tracker["progress"]
                     tracker["invalid"] += thread_tracker["invalid"]
 
@@ -107,13 +110,16 @@ def waitTillThreadsFinish(threads, action, entId, source, event=None, maxGauge=1
             )
         else:
             msg = (
-                "Requested %s Alias changes of %s devices. %s succeeded, %s failed. %s skipped (Alias is already applied). %s in-progress. %s Alias entries not found."
+                "Requested %s Alias changes of %s devices. %s succeeded, %s failed. "
+                "%s skipped (Alias is already applied). %s skipped (No alias provided). "
+                "%s in-progress. %s Alias entries not found."
                 % (
                     tracker["sent"],
                     len(devices),
                     tracker["success"],
                     tracker["fail"],
                     tracker["skip"],
+                    tracker["blank_alias"],
                     tracker["progress"],
                     tracker["invalid"],
                 )

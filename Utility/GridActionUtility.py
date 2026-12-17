@@ -104,6 +104,7 @@ def processDeviceModificationForList(action, chunk, tagsFromGrid, aliasDic, maxG
         "progress": 0,
         "sent": 0,
         "skip": 0,
+        "blank_alias": 0,
         "invalid": 0,
     }
     status = []
@@ -131,19 +132,21 @@ def changeAliasForDevice(device, aliasList, maxGaugeAction, tracker):
         match = match[0]
         deviceName = match["Esper Name"] if "Esper Name" in match and match["Esper Name"] else deviceName
         deviceId = match["Esper Id"] if "Esper Id" in match and match["Esper Id"] else deviceId
-        newName = match["Alias"] if "Alias" in match else ""
+        newName = match.get("Alias")
+        blankAlias = not newName or (isinstance(newName, str) and not newName.strip())
+        if blankAlias:
+            newName = ""
+            if "Alias" not in match or not Globals.ALLOW_BLANK_ALIASES:
+                tracker["blank_alias"] += 1
+                return {
+                    "Device Name": deviceName,
+                    "Device Id": deviceId,
+                    "Alias Status": "No alias to set",
+                }
 
-        logString = str("--->" + str(deviceName) + " : " + str(newName) + "--->")
-        if not newName:
-            # Return if no alias specified
-            return {
-                "Device Name": deviceName,
-                "Device Id": deviceId,
-                "Alias Status": "No alias to set",
-            }
-
+        logString = "--->%s : %s--->" % (deviceName, newName or "(clear alias)")
         stateStr = "Queued"
-        if newName != str(aliasName):
+        if aliasName is None or newName != str(aliasName):
             # Change alias if it differs than what is already set (as retrieved by API)
             status = ""
             try:
@@ -432,18 +435,23 @@ def processDeviceGroupMove(deviceChunk, groupList, tolerance=0):
         results["error"] = {"Error": "Failed to find devices to move, check tenant."}
     return results
 
+
 def _filterDeviceMatch(items, deviceName, deviceId, serial, imei1, imei2):
-    return list(filter(
-        lambda x: (
-            x.get("Esper Name") == deviceName
-            or x.get("Esper Id") == deviceId
-            or x.get("Serial Number") == serial
-            or x.get("Custom Serial Number") == serial
-            or x.get("IMEI 1") == imei1
-            or x.get("IMEI 2") == imei2
-        ),
-        items,
-    ))
+    if deviceId:
+        idMatches = [row for row in items if row.get("Esper Id") == deviceId]
+        if idMatches:
+            return idMatches
+
+    return [
+        row
+        for row in items
+        if (
+            (deviceName and row.get("Esper Name") == deviceName)
+            or (serial and (row.get("Serial Number") == serial or row.get("Custom Serial Number") == serial))
+            or (imei1 and row.get("IMEI 1") == imei1)
+            or (imei2 and row.get("IMEI 2") == imei2)
+        )
+    ]
 
 
 def getDeviceLoggingAttr(device):
@@ -454,18 +462,15 @@ def getDeviceLoggingAttr(device):
         aliasName = device.alias_name
         hardware = device.hardware_info
         network = device.network_info
-        serial = hardware.get("serialNumber", None)
-        imei1 = network.get("imei1", None)
-        imei2 = network.get("imei2", None)
     elif type(device) is dict:
-        deviceName = device.get("device_name", "")
+        deviceName = device.get("device_name", device.get("name", ""))
         deviceId = device.get("id", "")
-        aliasName = device.get("alias_name", "")
+        aliasName = device.get("alias_name", device.get("alias", ""))
         hardware = device.get("hardware_info", {})
         network = device.get("network_info", {})
-        serial = hardware.get("serialNumber", None)
-        imei1 = network.get("imei1", None)
-        imei2 = network.get("imei2", None)
     elif type(device) is str and is_uuid(device):
         deviceId = device
+    serial = (hardware or {}).get("serialNumber")
+    imei1 = (network or {}).get("imei1")
+    imei2 = (network or {}).get("imei2")
     return deviceName, deviceId, aliasName, hardware, network, serial, imei1, imei2
