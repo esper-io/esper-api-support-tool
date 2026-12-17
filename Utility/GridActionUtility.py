@@ -8,7 +8,8 @@ from Common.enum import GridActions
 from Utility.API.DeviceUtility import setdevicetags
 from Utility.API.GroupUtility import getAllGroups, moveGroup
 from Utility.Logging.ApiToolLogging import ApiToolLog
-from Utility.Resource import isApiKey, postEventToFrame, splitListIntoChunks
+from Utility.Resource import (is_uuid, isApiKey, postEventToFrame,
+                              splitListIntoChunks)
 from Utility.Threading import wxThread
 
 
@@ -465,4 +466,6 @@ def getDeviceLoggingAttr(device):
         serial = hardware.get("serialNumber", None)
         imei1 = network.get("imei1", None)
         imei2 = network.get("imei2", None)
+    elif type(device) is str and is_uuid(device):
+        deviceId = device
     return deviceName, deviceId, aliasName, hardware, network, serial, imei1, imei2
