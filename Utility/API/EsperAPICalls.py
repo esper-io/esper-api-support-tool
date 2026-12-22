@@ -16,8 +16,7 @@ from Utility.API.DeviceUtility import get_all_ios_devices_helper, getInfo
 from Utility.Logging.ApiToolLogging import ApiToolLog
 from Utility.Resource import enforceRateLimit, getHeader
 from Utility.Web.WebRequests import (handleRequestError,
-                                     performGetRequestWithRetry,
-                                     retryApiCall)
+                                     performGetRequestWithRetry, retryApiCall)
 
 
 @api_tool_decorator()
@@ -55,7 +54,7 @@ def setdevicename(
                 "Sunday",
             ],
             name="%s_%s_%s" % (deviceid, devicename, datetime.now()),
-            time_type="device",
+            time_type=Globals.CMD_TIME_TYPE,
             start_datetime=startDate,
             end_datetime=endDate,
             window_end_time=startTime,

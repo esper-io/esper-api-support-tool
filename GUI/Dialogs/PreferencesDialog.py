@@ -48,6 +48,7 @@ class PreferencesDialog(wx.Dialog):
             "setStateShow",
             "useJsonForCmd",
             "runCommandOn",
+            "commandTimeType",
             "aliasDayDelta",
             "allowBlankAliases",
             "fontSize",
@@ -475,6 +476,16 @@ class PreferencesDialog(wx.Dialog):
         )
 
         ### Alias Command Option
+        _, _, self.commandTimeTypeCombo = self.addPrefToPanel(
+            self.command,
+            sizer_14,
+            "Alias Command Time Type",
+            wx.ComboBox,
+            "Use device time or console time when scheduling device alias changes.",
+            choice=["Device", "Console"],
+        )
+        self.commandTimeTypeCombo.SetSelection(0)
+
         (
             _,
             _,
@@ -874,6 +885,7 @@ class PreferencesDialog(wx.Dialog):
             "setStateShow": self.checkbox_11.IsChecked(),
             "useJsonForCmd": self.checkbox_12.IsChecked(),
             "runCommandOn": self.combobox_1.GetValue(),
+            "commandTimeType": self.commandTimeTypeCombo.GetStringSelection().lower(),
             "aliasDayDelta": self.spin_ctrl_9.GetValue(),
             "allowBlankAliases": self.allowBlankAliasesCheckbox.IsChecked(),
             "colVisibility": self.parent.gridPanel.getColVisibility(),
@@ -917,6 +929,7 @@ class PreferencesDialog(wx.Dialog):
         Globals.COMMAND_TIMEOUT = int(self.prefs["commandTimeout"])
         Globals.COMMAND_JSON_INPUT = self.checkbox_12.IsChecked()
         Globals.CMD_DEVICE_TYPE = self.combobox_1.GetValue().lower()
+        Globals.CMD_TIME_TYPE = self.prefs["commandTimeType"].lower()
         Globals.ALIAS_DAY_DELTA = self.prefs["aliasDayDelta"]
         Globals.ALLOW_BLANK_ALIASES = self.prefs["allowBlankAliases"]
         Globals.SAVE_VISIBILITY = self.prefs["saveColVisibility"]
@@ -973,6 +986,11 @@ class PreferencesDialog(wx.Dialog):
             return
 
         self.prefs = prefs
+        timeType = (self.prefs or {}).get("commandTimeType", "")
+        if not self.commandTimeTypeCombo.SetStringSelection(str(timeType).capitalize()):
+            self.commandTimeTypeCombo.SetSelection(0)
+        Globals.CMD_TIME_TYPE = self.commandTimeTypeCombo.GetStringSelection().lower()
+
         if not self.prefs:
             return
 
@@ -1281,6 +1299,8 @@ class PreferencesDialog(wx.Dialog):
             return Globals.COMMAND_JSON_INPUT
         elif key == "runCommandOn":
             return Globals.CMD_DEVICE_TYPE
+        elif key == "commandTimeType":
+            return Globals.CMD_TIME_TYPE
         elif key == "aliasDayDelta":
             return Globals.ALIAS_DAY_DELTA
         elif key == "allowBlankAliases":
